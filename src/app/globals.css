@@ -20,6 +20,8 @@
   --muted-foreground: #57575b;
   --accent: #eee6fe;
   --accent-foreground: #010507;
+  --popover: #ffffff;
+  --popover-foreground: #010507;
   --destructive: #fa5f67;
   --destructive-foreground: #ffffff;
   --border: #dbdbe5;
@@ -70,6 +72,8 @@
   --muted-foreground: #adadb2;
   --accent: #303136;
   --accent-foreground: #ffffff;
+  --popover: #191a1e;
+  --popover-foreground: #ffffff;
   --destructive: #fa5f67;
   --destructive-foreground: #ffffff;
   --border: #303136;
@@ -85,10 +89,15 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-body);
+  overflow: hidden;
 }
 
 body,
 html {
+  height: 100%;
+}
+
+#__next {
   height: 100%;
 }
 
@@ -107,4 +116,83 @@ html {
 [data-copilotkit] button[data-slot="suggestion-pill"].opengenui-highlight {
   border-color: var(--cpk-mint-400);
   background: color-mix(in srgb, var(--cpk-mint-400) 15%, var(--background));
+}
+
+/* BlockNote menus/toolbars should always have opaque surfaces. */
+.bn-container .bn-toolbar,
+.bn-container .bn-side-menu,
+.bn-container .bn-suggestion-menu,
+.bn-container .bn-slash-menu,
+.bn-container [role="menu"],
+.bn-container [role="listbox"],
+.bn-container [role="dialog"],
+.bn-container [data-radix-popper-content-wrapper] > * {
+  background: var(--card) !important;
+  color: var(--card-foreground) !important;
+  border-color: var(--border) !important;
+  opacity: 1 !important;
+  backdrop-filter: none !important;
+}
+
+/* Selection toolbar and AI dropdown must float above editor content. */
+.bn-toolbar.bn-formatting-toolbar {
+  background: var(--card) !important;
+  color: var(--card-foreground) !important;
+  border-color: var(--border) !important;
+  opacity: 1 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  overflow: visible !important;
+  z-index: 120 !important;
+}
+
+.bn-toolbar.bn-formatting-toolbar [role="menu"],
+.bn-toolbar.bn-formatting-toolbar [role="listbox"],
+.bn-toolbar.bn-formatting-toolbar [data-radix-popper-content-wrapper],
+.bn-toolbar.bn-formatting-toolbar .bn-menu-dropdown,
+.bn-toolbar.bn-formatting-toolbar .bn-popover {
+  z-index: 130 !important;
+}
+
+/*
+ * BlockNote uses shadcn utility classes like bg-popover/text-popover-foreground.
+ * In this app, semantic tokens are hex values, while those utilities expect hsl(var(--token)).
+ * Force concrete surfaces inside BlockNote so every dropdown/menu is opaque.
+ */
+.bn-root .bg-popover,
+.bn-root [data-slot="dropdown-menu-content"],
+.bn-root [data-radix-menu-content],
+.bn-root [data-radix-popper-content-wrapper] > * {
+  background-color: var(--card) !important;
+  opacity: 1 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.bn-root .text-popover-foreground,
+.bn-root [data-slot="dropdown-menu-content"] {
+  color: var(--card-foreground) !important;
+}
+
+.bn-root [data-slot="dropdown-menu-content"],
+.bn-root [data-radix-menu-content],
+.bn-root [data-radix-popper-content-wrapper] > * {
+  border-color: var(--border) !important;
+}
+
+.bn-container,
+.bn-container .bn-root,
+.bn-container .bn-editor {
+  height: 100%;
+}
+
+.bn-container .bn-editor {
+  overflow-y: auto;
+}
+
+/* Hard-disable CopilotKit web inspector widget in UI. */
+cpk-web-inspector {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
 }

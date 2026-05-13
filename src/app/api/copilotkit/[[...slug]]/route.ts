@@ -5,8 +5,21 @@ import {
 } from "@copilotkit/runtime/v2";
 import { LangGraphAgent } from "@copilotkit/runtime/langgraph";
 import { handle } from "hono/vercel";
+import type { RunAgentInput } from "@ag-ui/client";
 
-const defaultAgent = new LangGraphAgent({
+class LangfuseStableLangGraphAgent extends LangGraphAgent {
+  override run(input: RunAgentInput) {
+    return super.run({
+      ...input,
+      forwardedProps: {
+        ...(input.forwardedProps || {}),
+        streamMode: ["values"],
+      },
+    });
+  }
+}
+
+const defaultAgent = new LangfuseStableLangGraphAgent({
   deploymentUrl:
     process.env.AGENT_URL ||
     process.env.LANGGRAPH_DEPLOYMENT_URL ||

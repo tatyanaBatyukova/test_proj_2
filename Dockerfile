@@ -40,24 +40,24 @@ ENV PATH="/root/.local/bin:$PATH"
 
 WORKDIR /app
 
-# Install Python deps — EXCLUDING langgraph-cli and langgraph-api
-# (they need Docker-in-Docker which Railway doesn't provide)
-# Instead serve via ag-ui-langgraph + copilotkit (same protocol, no Docker needed)
+# Install Python deps for unified runtime in-container.
+# We intentionally avoid langgraph-cli/langgraph-api here because this image serves
+# the graph directly via FastAPI + AG-UI (see serve.py), without Docker-in-Docker.
 COPY agent/ ./agent/
-# Install ag-ui-langgraph FIRST at pinned version (before copilotkit can override it)
-RUN uv pip install --system "ag-ui-langgraph[fastapi]==0.0.22" && \
-    uv pip install --system --no-deps "copilotkit==0.1.78" && \
-    uv pip install --system "partialjson>=0.0.8,<0.0.9" "toml>=0.10.2,<0.11.0" && \
+RUN uv pip install --system "copilotkit==0.1.87" && \
     uv pip install --system \
-    "langchain==1.0.1" \
-    "langchain-openai>=1.1.0" \
-    "langchain-anthropic>=1.3.4" \
-    "langgraph==1.0.5" \
-    "langsmith>=0.4.49" \
-    "openai>=1.68.2,<2.0.0" \
+    "langchain==1.2.15" \
+    "langchain-openai==1.1.9" \
+    "langchain-anthropic==1.4.1" \
+    "langgraph==1.1.6" \
+    "langsmith==0.7.33" \
+    "openai==1.109.1" \
     "python-dotenv>=1.0.0,<2.0.0" \
     "fastapi>=0.115.5,<1.0.0" \
-    "uvicorn>=0.29.0,<1.0.0"
+    "uvicorn>=0.29.0,<1.0.0" \
+    "langgraph-checkpoint-postgres>=2.0.0" \
+    "psycopg[binary]>=3.2.0" \
+    "langfuse>=4.6.1"
 
 # serve.py adapts the original agent for Docker (no langgraph-cli needed)
 COPY serve.py ./

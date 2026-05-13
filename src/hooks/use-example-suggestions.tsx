@@ -59,9 +59,19 @@ export const useExampleSuggestions = () => {
         message: "Toggle the app theme using the toggleTheme tool.",
       },
       {
-        title: "Task Manager (Shared State)",
+        title: "Create Markdown Document",
         message:
-          "Enable app mode and add three todos about learning CopilotKit: one about reading the docs, one about building a prototype, and one about exploring agent state.",
+          "Create a document titled 'Launch Plan' with a short checklist for releasing a new product feature.",
+      },
+      {
+        title: "Replace Document Content",
+        message:
+          "Replace the entire current document with a polished one-page meeting summary that has headings and bullet points.",
+      },
+      {
+        title: "Rewrite Selected Fragment",
+        message:
+          "When I select text in the document panel, use rewrite_selection to revise only that selected fragment while preserving the surrounding content.",
       },
     ],
     available: "always",

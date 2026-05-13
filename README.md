@@ -1,6 +1,6 @@
 # CopilotKit <> LangGraph Starter
 
-This is a starter template for building AI agents using [LangGraph](https://www.langchain.com/langgraph) and [CopilotKit](https://copilotkit.ai). It provides a modern Next.js application with an integrated LangGraph agent to be built on top of.
+This is a starter template for building AI agents using [LangGraph](https://www.langchain.com/langgraph) and [CopilotKit](https://copilotkit.ai). It now runs as a single product surface with one CopilotKit chat and an embedded markdown document canvas that shares state with the same agent runtime.
 
 https://github.com/user-attachments/assets/47761912-d46a-4fb3-b9bd-cb41ddd02e34
 
@@ -64,13 +64,19 @@ yarn dev
 bun run dev
 ```
 
-This will start both the UI and agent servers concurrently.
+This starts the unified MVP flow (2 processes total):
+
+1. Next.js app with CopilotKit chat + embedded document canvas
+2. Single Python LangGraph agent
+
+You do not need to run any `open-canvas` frontend or LangGraph JS services.
 
 ## Available Scripts
 
 The following scripts can also be run using your preferred package manager:
 
 - `dev` - Starts both UI and agent servers in development mode
+- `dev:unified` - Alias for the same unified 2-process MVP flow
 - `dev:debug` - Starts development servers with debug logging enabled
 - `dev:ui` - Starts only the Next.js UI server
 - `dev:agent` - Starts only the LangGraph agent server
@@ -86,14 +92,19 @@ The following scripts can also be run using your preferred package manager:
 │   │   ├── page.tsx             # Main page
 │   │   └── api/copilotkit/      # CopilotKit API route
 │   ├── components/
-│   │   ├── example-canvas/      # Todo list UI
-│   │   ├── example-layout/      # Layout: chat + canvas side-by-side
+│   │   ├── document-canvas/     # Embedded markdown document panel
+│   │   ├── example-layout/      # Layout: single chat + document panel
 │   │   └── generative-ui/       # Example generative UI components
-│   └── hooks/
+│   ├── contexts/
+│   │   └── document-context.tsx # Shared chat/document state helpers
+│   ├── lib/
+│   │   └── document-state.ts    # Markdown document domain types + versioning
+│   └── hooks/                   # CopilotKit UI/tool registration hooks
 ├── agent/                       # LangGraph Python agent
 │   ├── main.py                  # Agent entry point
 │   └── src/
-│       ├── todos.py             # Todo tools and state schema
+│       ├── document.py          # Document create/replace/rewrite tools
+│       ├── todos.py             # Legacy todo tools + shared state schema
 │       └── query.py             # Example data query tool
 ├── scripts/                     # Agent setup and run scripts
 │   ├── setup-agent.sh / .bat
@@ -196,6 +207,20 @@ If you see "I'm having trouble connecting to my tools", make sure:
 1. The LangGraph agent is running on port 8123
 2. Your OpenAI API key is set correctly
 3. Both servers started successfully
+
+### Unified Document Workflow
+
+The default UX is:
+
+- One CopilotKit chat on the left
+- One markdown document canvas on the right
+- Shared agent state for the document (`create_document`, `replace_document`, `rewrite_selection`)
+
+To rewrite part of a document:
+
+1. Select text in the right panel
+2. Enter an instruction in the rewrite field
+3. Click "Send to chat" to trigger the same chat/agent thread
 
 ### Python Dependencies
 

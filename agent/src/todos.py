@@ -4,6 +4,7 @@ from langchain.messages import ToolMessage
 from langgraph.types import Command
 from typing import TypedDict, Literal
 import uuid
+from src.document import DocumentState
 
 class Todo(TypedDict):
     id: str
@@ -14,6 +15,7 @@ class Todo(TypedDict):
 
 class AgentState(BaseAgentState):
     todos: list[Todo]
+    document: DocumentState | None
 
 @tool
 def manage_todos(todos: list[Todo], runtime: ToolRuntime) -> Command:

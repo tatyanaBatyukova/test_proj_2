@@ -17,5 +17,8 @@ dependencies = [
   "langgraph-api==0.7.101",
   "pip>=26.0.1",
   "langchain-anthropic==1.4.1",
+  "langgraph-checkpoint-postgres>=2.0.0",
+  "psycopg[binary]>=3.2.0",
+  "langfuse>=4.6.1",
 ]
 

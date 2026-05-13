@@ -12,17 +12,27 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "agent"))
 import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from langgraph.checkpoint.memory import MemorySaver
+from langgraph.checkpoint.postgres import PostgresSaver
 
 # Import the original graph from the unmodified agent code
 from main import graph
 
+checkpoint_database_url = os.getenv("LANGGRAPH_CHECKPOINT_DATABASE_URL")
+
+if checkpoint_database_url:
+    checkpointer = PostgresSaver.from_conn_string(checkpoint_database_url)
+    checkpointer.setup()
+else:
+    checkpointer = None
+
 # The create_agent() graph may not have a checkpointer (it's normally
-# provided by the LangGraph Platform server). Add one for standalone serving.
-if not hasattr(graph, 'checkpointer') or graph.checkpointer is None:
-    # Recompile with a checkpointer
+# provided by the LangGraph Platform server). Add Postgres checkpointer in standalone mode.
+if (
+    checkpointer is not None
+    and (not hasattr(graph, "checkpointer") or graph.checkpointer is None)
+):
     graph = graph.copy()
-    graph.checkpointer = MemorySaver()
+    graph.checkpointer = checkpointer
 
 # Use copilotkit's LangGraphAGUIAgent to serve via AG-UI
 from copilotkit import LangGraphAGUIAgent
